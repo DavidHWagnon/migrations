@@ -19,6 +19,7 @@ import { capRuleName } from './util';
 import nullthrows from 'nullthrows';
 
 const BASE_URL = 'https://app.launchdarkly.com/api/v2';
+const LD_URL = 'https://app.launchdarkly.com';
 const API_VERSION = '20240415';
 
 type Args = {
@@ -193,7 +194,11 @@ async function listSegmentsByEnv(
       }
       const data = await response.json();
       allSegments.push(...data.items);
-      nextPage = data._links?.next?.href;
+      if (data._links?.next?.href) {
+        nextPage = `${LD_URL}${data._links?.next?.href}`;
+      } else {
+        break;
+      }
     } catch (error) {
       throw new Error(
         `Failed to list LaunchDarkly segments: ${error instanceof Error ? error.message : String(error)}`,
@@ -345,7 +350,11 @@ async function listFeatureFlagKeys({
       }
       const data = await response.json();
       allFlagKeys.push(...data.items.map((item: { key: string }) => item.key));
-      nextPage = data._links?.next?.href;
+      if (data._links?.next?.href) {
+        nextPage = `${LD_URL}${data._links?.next?.href}`;
+      } else {
+        break;
+      }
     } catch (error) {
       return {
         transformed: false,
